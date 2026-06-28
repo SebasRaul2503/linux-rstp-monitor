@@ -1,10 +1,10 @@
-# Dahua Camera Viewer
+# Monitor de Cámaras IP RTSP para Linux
 
-Visor de cámaras IP Dahua desde NVR para Linux. Optimizado para equipos de bajos recursos.
+Visor de cámaras IP desde NVR para Linux. Optimizado para equipos de bajos recursos.
 
 ## Características
 
-- Cuadrícula 3x3 con paginación dinámica (1-32+ cámaras)
+- Cuadrícula 2x2 con paginación dinámica (1-32+ cámaras)
 - Solo abre streams de cámaras visibles
 - Reconexión automática con backoff exponencial
 - Backend basado en PyAV/ffmpeg (compatible RTSP Digest)
@@ -47,7 +47,7 @@ sudo apt install -y python3 python3-venv python3-pip python3-numpy \
 **Importante**: numpy y PyAV precompilados desde pip requieren SSE4, que CPUs antiguas (Pentium E, Core 2 Duo, etc.) no soportan. Usamos `--system-site-packages` para que el venv reutilice `numpy` instalado por apt (compilado para x86_64 con SSE3).
 
 ```bash
-cd /opt/ttv-realtime/camera-viewer
+cd /ruta/al/proyecto
 python3 -m venv venv --system-site-packages
 source venv/bin/activate
 pip install --upgrade pip
@@ -63,7 +63,7 @@ Edita `config.json` y reemplaza credenciales e IPs:
   "credentials": {
     "username": "TU_USUARIO",
     "password": "TU_PASSWORD",
-    "ip": "192.168.18.100",
+    "ip": "192.168.1.100",
     "port": 554
   }
 }
@@ -76,7 +76,7 @@ Caracteres especiales en password deben estar URL-encoded (`@` → `%40`).
 Antes de ejecutar la app, confirma que ffmpeg puede leer el stream:
 
 ```bash
-timeout 10 ffmpeg -rtsp_transport tcp -i "rtsp://usuario:%40password@192.168.18.100:554/cam/realmonitor?channel=1&subtype=1" -t 5 -f null - 2>&1 | tail -5
+timeout 10 ffmpeg -rtsp_transport tcp -i "rtsp://usuario:%40password@192.168.1.100:554/cam/realmonitor?channel=1&subtype=1" -t 5 -f null - 2>&1 | tail -5
 ```
 
 Si ves frames decodificándose, la URL está bien.
@@ -84,7 +84,7 @@ Si ves frames decodificándose, la URL está bien.
 ## Ejecución manual
 
 ```bash
-cd /opt/ttv-realtime/camera-viewer
+cd /ruta/al/proyecto
 source venv/bin/activate
 python3 main.py
 ```
@@ -100,7 +100,7 @@ Crea `~/.xinitrc`:
 xset -dpms
 xset s off
 xset s noblank
-cd /opt/ttv-realtime/camera-viewer
+cd /ruta/al/proyecto
 ./venv/bin/python main.py > /tmp/camera-viewer.log 2>&1
 ```
 
@@ -122,7 +122,7 @@ Edita `~/.config/openbox/autostart`:
 #!/bin/bash
 xset -dpms off
 xset s off
-cd /opt/ttv-realtime/camera-viewer
+cd /ruta/al/proyecto
 ./venv/bin/python main.py > /tmp/camera-viewer.log 2>&1
 ```
 
@@ -168,9 +168,9 @@ fi
 camera-viewer/
 ├── main.py        # Entry point
 ├── config.py      # Lectura de config.json
-├── config.json    # 18 cámaras Dahua
+├── config.json    # Configuración de cámaras
 ├── player.py      # PyAV stream manager con reconexión
-├── ui.py          # PyQt5 grid 3x3
+├── ui.py          # PyQt5 grid 2x2
 ├── requirements.txt
 ├── venv/          # venv con --system-site-packages
 └── README.md
@@ -198,14 +198,14 @@ Si solo ves `sse2` y `sse3`, tu CPU no soporta instrucciones modernas. Usa siemp
 ### Verificar conectividad con NVR
 
 ```bash
-nc -zv 192.168.18.100 554
-ping -c 3 192.168.18.100
+nc -zv 192.168.1.100 554
+ping -c 3 192.168.1.100
 ```
 
 ### Verificar autenticación RTSP
 
 ```bash
-timeout 5 bash -c 'exec 3<>/dev/tcp/192.168.18.100/554; echo -e "OPTIONS rtsp://192.168.18.100:554 RTSP/1.0\r\nCSeq: 1\r\n\r\n" >&3; cat <&3'
+timeout 5 bash -c 'exec 3<>/dev/tcp/192.168.1.100/554; echo -e "OPTIONS rtsp://192.168.1.100:554 RTSP/1.0\r\nCSeq: 1\r\n\r\n" >&3; cat <&3'
 ```
 
 Respuesta esperada:
